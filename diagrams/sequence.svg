@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1060 665" role="img" aria-labelledby="heading">
+<title id="heading">LockHold: последовательность обработки POST</title>
+<defs><marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto-start-reverse"><path d="M0 0L7 3.5L0 7z" fill="#355979"/></marker></defs>
+<rect width="1060" height="665" rx="14" fill="#f5f8fc"/>
+<g font-family="DejaVu Sans, sans-serif" fill="#142033">
+<text x="34" y="42" font-size="24" font-weight="700">POST /reservations</text>
+<rect x="53" y="67" width="176" height="43" rx="8" fill="#dbeaf3"/><text x="141" y="93" text-anchor="middle" font-weight="700" font-size="15">Система выдачи</text><line x1="141" x2="141" y1="110" y2="641" stroke="#7b9ab2" stroke-dasharray="5 6"/>
+<rect x="434" y="67" width="176" height="43" rx="8" fill="#dbeaf3"/><text x="522" y="93" text-anchor="middle" font-weight="700" font-size="15">LockHold API</text><line x1="522" x2="522" y1="110" y2="641" stroke="#7b9ab2" stroke-dasharray="5 6"/>
+<rect x="832" y="67" width="176" height="43" rx="8" fill="#dbeaf3"/><text x="920" y="93" text-anchor="middle" font-weight="700" font-size="15">SQLite</text><line x1="920" x2="920" y1="110" y2="641" stroke="#7b9ab2" stroke-dasharray="5 6"/>
+<rect x="34" y="224" width="992" height="135" rx="8" fill="#e1edf6" fill-opacity=".34" stroke="#b2c6d6"/><text x="50" y="243" font-size="13" font-weight="700">Новый ключ, ресурсы свободны</text>
+<rect x="34" y="359" width="992" height="135" rx="8" fill="#e1edf6" fill-opacity=".34" stroke="#b2c6d6"/><text x="50" y="378" font-size="13" font-weight="700">Повтор с теми же полями</text>
+<rect x="34" y="494" width="992" height="135" rx="8" fill="#e1edf6" fill-opacity=".34" stroke="#b2c6d6"/><text x="50" y="513" font-size="13" font-weight="700">Конфликт</text>
+<line x1="141" x2="522" y1="161" y2="161" stroke="#355979" stroke-width="1.7" marker-end="url(#arrow)"/><text x="331" y="152" text-anchor="middle" font-size="12">POST /reservations + Idempotency-Key</text>
+<line x1="522" x2="920" y1="206" y2="206" stroke="#355979" stroke-width="1.7" marker-end="url(#arrow)"/><text x="721" y="197" text-anchor="middle" font-size="12">BEGIN IMMEDIATE → обновить TTL → проверить ключ</text>
+<line x1="522" x2="920" y1="296" y2="296" stroke="#355979" stroke-width="1.7" marker-end="url(#arrow)"/><text x="721" y="287" text-anchor="middle" font-size="12">INSERT резерва и исходного ответа → COMMIT</text>
+<line x1="522" x2="141" y1="341" y2="341" stroke="#355979" stroke-width="1.7" marker-end="url(#arrow)" stroke-dasharray="5 4"/><text x="331" y="332" text-anchor="middle" font-size="12">201 · HELD</text>
+<line x1="920" x2="522" y1="431" y2="431" stroke="#355979" stroke-width="1.7" marker-end="url(#arrow)" stroke-dasharray="5 4"/><text x="721" y="422" text-anchor="middle" font-size="12">Исходный сохранённый ответ</text>
+<line x1="522" x2="141" y1="476" y2="476" stroke="#355979" stroke-width="1.7" marker-end="url(#arrow)" stroke-dasharray="5 4"/><text x="331" y="467" text-anchor="middle" font-size="12">После COMMIT: 201 · тот же ID и JSON</text>
+<line x1="522" x2="920" y1="566" y2="566" stroke="#355979" stroke-width="1.7" marker-end="url(#arrow)"/><text x="721" y="557" text-anchor="middle" font-size="12">COMMIT обновлений TTL</text>
+<line x1="522" x2="141" y1="611" y2="611" stroke="#355979" stroke-width="1.7" marker-end="url(#arrow)" stroke-dasharray="5 4"/><text x="331" y="602" text-anchor="middle" font-size="12">409 · бизнес-конфликт</text>
+</g></svg>

@@ -1,0 +1,127 @@
+{
+  "info": {
+    "name": "LockHold | REST demo",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://127.0.0.1:8000"
+    },
+    {
+      "key": "key",
+      "value": "demo-1"
+    },
+    {
+      "key": "reservation_id",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "01 Create",
+      "request": {
+        "method": "POST",
+        "url": "{{base_url}}/reservations",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{key}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"cell_id\": \"A-01\", \"order_id\": \"ORDER-{{key}}\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+              "pm.collectionVariables.set(\"reservation_id\",pm.response.json().id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 Replay",
+      "request": {
+        "method": "POST",
+        "url": "{{base_url}}/reservations",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{key}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"cell_id\": \"A-01\", \"order_id\": \"ORDER-{{key}}\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+              "pm.expect(pm.response.json().id).to.eql(pm.collectionVariables.get(\"reservation_id\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 Read",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/reservations/{{reservation_id}}",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 Cancel",
+      "request": {
+        "method": "DELETE",
+        "url": "{{base_url}}/reservations/{{reservation_id}}",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.expect(pm.response.json().status).to.eql(\"CANCELLED\");"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

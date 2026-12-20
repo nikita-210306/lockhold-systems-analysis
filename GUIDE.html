@@ -1,0 +1,62 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>LockHold · Резервирование ячеек постамата</title><style>body{font:16px/1.58 system-ui,-apple-system,'Segoe UI',sans-serif;color:#142033;background:#f3f6fa;margin:0;padding:24px}
+main{width:min(100%,880px);margin:auto;border-radius:20px;background:#fff;padding:clamp(16px,5vw,45px);box-sizing:border-box}
+nav{display:flex;flex-wrap:wrap;gap:8px 20px;font-size:.9rem;margin-bottom:18px}
+h1,h2,h3{line-height:1.13;letter-spacing:-.025em}h1{font-size:clamp(1.7rem,5vw,2.7rem);margin:.4em 0}
+a{color:#184d73;overflow-wrap:anywhere;text-underline-offset:3px}a:focus-visible{outline:2px solid #264fc4;outline-offset:3px}
+table{width:100%;border-collapse:collapse;display:block;overflow-x:auto;font-size:.92em}td,th{border-bottom:1px solid #cad6e3;padding:10px;text-align:left;vertical-align:top}th{background:#e8eff7}
+code{background:#eef3f8;border-radius:3px;padding:.05em .24em;overflow-wrap:anywhere}pre{overflow-x:auto;background:#eef3f8;padding:13px;border-radius:8px}
+blockquote{border-left:3px solid #94b5ca;margin-left:0;padding-left:14px}img{max-width:100%;height:auto}hr{border:0;border-top:1px solid #cad6e3}
+@media(max-width:520px){body{padding:10px}}
+</style></head>
+<body><main><nav aria-label="Навигация"><a href="README.md">Описание проекта</a><a href="README.md">README в Markdown</a></nav><h1 id="lockhold--резервирование-ячеек-постамата">LockHold · Резервирование ячеек постамата</h1>
+<p><strong>Роль:</strong> системный аналитик. <strong>Тип:</strong> самостоятельный учебный кейс; реальные заказы, системы и данные не использованы.</p>
+<p>Пункт выдачи назначает ячейку заказу перед его размещением. При потерянном ответе клиент повторяет запрос, а параллельно оператор может попытаться занять ту же ячейку для другого заказа. Задача: чтобы повтор не создал новый резерв, а два заказа не заняли одну ячейку.</p>
+<p><strong>Решение:</strong> REST-контракт OpenAPI 3.0.3, модель данных SQLite с ограничениями целостности, UML для жизненного цикла и взаимодействия, тестовые запросы Postman и локальная эталонная реализация на Python 3.10+ без внешних зависимостей.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Артефакт</th>
+<th>Что показывает</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><a href="SPEC.md">SPEC.md</a></td>
+<td>Границы, сценарии, ошибки, модель данных, две UML-диаграммы, проверяемые требования</td>
+</tr>
+<tr class="even">
+<td><a href="diagrams/erd.svg">ERD</a> · <a href="diagrams/state.svg">UML состояний</a> · <a href="diagrams/sequence.svg">UML последовательности</a></td>
+<td>Диаграммы, открывающиеся в браузере без Mermaid</td>
+</tr>
+<tr class="odd">
+<td><a href="openapi.json">openapi.json</a></td>
+<td>Контракт для импорта в Swagger Editor или Postman</td>
+</tr>
+<tr class="even">
+<td><a href="LockHold.postman_collection.json">LockHold.postman_collection.json</a></td>
+<td>Создание, retry, чтение, отмена с проверками</td>
+</tr>
+<tr class="odd">
+<td><a href="schema.sql">schema.sql</a></td>
+<td>DDL, внешние ключи, частичные уникальные индексы</td>
+</tr>
+<tr class="even">
+<td><a href="server.py">server.py</a>, <a href="test_api.py">test_api.py</a></td>
+<td>Локальный REST API и проверка HTTP-ответов по контракту</td>
+</tr>
+</tbody>
+</table>
+<h2 id="демо">Демо</h2>
+<ol type="1">
+<li>Из этой папки запусти <code>python server.py --port 8000 --db locker.db</code>. На Windows вместо <code>python</code> можно использовать <code>py -3</code>.</li>
+<li>Импортируй коллекцию в Postman, установи новое значение переменной коллекции <code>key</code> (например, <code>demo-2</code>), затем выполни её запросы по порядку. Повтор возвращает тот же ID, отмена переводит резерв в CANCELLED. Если предыдущая демонстрация оставила активную бронь, отмени её, дождись истечения TTL или укажи для нового запуска другое имя локального файла БД. Постоянные данные не нужны.</li>
+<li>Останови сервер через Ctrl+C. Автотесты можно запускать независимо: <code>python -m unittest -v</code>. Они стартуют собственный HTTP-сервер и временную БД.</li>
+</ol>
+<p>Если Postman не установлен, минимальное демо завершится одной командой:</p>
+<pre class="text"><code>python -m unittest -v</code></pre>
+<p>В тестах есть реальная HTTP-гонка двух запросов, повтор, истечение на границе TTL, отмена, ошибки и сверка схем ответов с OpenAPI.</p>
+<h2 id="ограничения">Ограничения</h2>
+<p>Проверка типов и кодов ответа покрывает используемое подмножество OpenAPI, отдельный внешний lint не обязателен для запуска. Коллекция подготовлена для импорта; её сценарии проверены HTTP-тестами без самого Postman. Это локальный прототип, а не сервис с авторизацией, резервным копированием или аппаратной интеграцией.</p>
+<p><strong>Для CV после разбора и собственной защиты кейса:</strong> «Учебный проект LockHold: спецификация REST API резервирования, модель данных и UML; проверка сценариев повторного запроса, истечения TTL и конкурентного доступа».</p>
+<p><strong>На собеседовании:</strong> объясни, почему условие <code>WHERE status='HELD'</code> в уникальном индексе не может само учитывать время; зачем повтор POST возвращает первоначальный результат, даже если бронь уже отменена; почему HTTP-ответ отправляется после commit.</p>
+</main></body></html>

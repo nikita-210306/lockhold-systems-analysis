@@ -1,0 +1,11 @@
+digraph LockHold {
+ graph [rankdir=LR,bgcolor="#f5f8fc",pad=.35,label="LockHold · жизненный цикл резерва",labelloc=t,fontname="DejaVu Sans",fontsize=23,fontcolor="#142033",nodesep=.55,ranksep=.68]
+ node [shape=box,fontname="DejaVu Sans",fontsize=13,style="filled,rounded",fillcolor="#dbeaf3",color="#7b9ab2",fontcolor="#183750",margin=".24,.15"]
+ edge [fontname="DejaVu Sans",fontsize=11,color="#3d627e",fontcolor="#30506c",penwidth=1.5]
+ start [shape=point,label="",fillcolor="#183750",color="#183750",width=.15]
+ stop [shape=doublecircle,label="",fixedsize=true,width=.24,height=.24,fillcolor="#183750",color="#183750"]
+ start -> HELD [label="POST успешно"]
+ HELD -> CANCELLED [label="DELETE до expires_at"]
+ HELD -> EXPIRED [label="операция при now ≥ expires_at"]
+ CANCELLED -> stop; EXPIRED -> stop;
+}

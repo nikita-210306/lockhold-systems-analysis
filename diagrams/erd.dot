@@ -1,0 +1,10 @@
+digraph LockHold {
+ graph [rankdir=LR,bgcolor="#f5f8fc",pad=.35,label="LockHold · модель данных",labelloc=t,fontname="DejaVu Sans",fontsize=23,fontcolor="#142033",nodesep=.45,ranksep=.65]
+ node [shape=plain,fontname="DejaVu Sans",fontsize=12,fontcolor="#162c45"]
+ edge [fontname="DejaVu Sans",fontsize=11,color="#3d627e",fontcolor="#30506c",penwidth=1.5]
+ cells [label=<<TABLE BORDER="1" COLOR="#7b9ab2" CELLBORDER="0" CELLSPACING="0" CELLPADDING="12" BGCOLOR="white"><TR><TD BGCOLOR="#dbeaf3"><B>cells</B></TD></TR><TR><TD ALIGN="LEFT" PORT="id">PK · id</TD></TR></TABLE>>]
+ bookings [label=<<TABLE BORDER="1" COLOR="#7b9ab2" CELLBORDER="0" CELLSPACING="0" CELLPADDING="12" BGCOLOR="white"><TR><TD BGCOLOR="#dbeaf3"><B>reservations</B></TD></TR><TR><TD ALIGN="LEFT" PORT="id">PK · id</TD></TR><TR><TD ALIGN="LEFT" PORT="cellid">FK · cell_id</TD></TR><TR><TD ALIGN="LEFT">order_id</TD></TR><TR><TD ALIGN="LEFT">expires_at · status</TD></TR></TABLE>>]
+ requests [label=<<TABLE BORDER="1" COLOR="#7b9ab2" CELLBORDER="0" CELLSPACING="0" CELLPADDING="12" BGCOLOR="white"><TR><TD BGCOLOR="#dbeaf3"><B>requests</B></TD></TR><TR><TD ALIGN="LEFT">PK · key</TD></TR><TR><TD ALIGN="LEFT" PORT="resid">FK · reservation_id</TD></TR><TR><TD ALIGN="LEFT">fingerprint · response</TD></TR></TABLE>>]
+ cells:id -> bookings:cellid [label="1 → 0..N"]
+ bookings:id -> requests:resid [label="1 → 0..N\nБД допускает N;\nсервис пишет 1"]
+}
